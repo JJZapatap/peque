@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PequeAventura: Arrastra y Aprende</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --green:#2e7d32;
+      --green2:#4caf50;
+      --blue:#2196f3;
+      --orange:#ff9800;
+      --purple:#8e24aa;
+      --pink:#ff5fa2;
+      --yellow:#ffd54f;
+      --shadow:0 12px 28px rgba(0,0,0,.14);
+    }
+    body{
+      min-height:100vh;
+      font-family:'Comic Sans MS','Trebuchet MS',Arial,sans-serif;
+      background:linear-gradient(180deg,#7fd3ff 0%,#dff6ff 42%,#a3e57c 100%);
+      overflow-x:hidden;
+      color:#193b1b;
+      padding:18px;
+    }
+    .app{
+      max-width:1380px;
+      margin:0 auto;
+    }
+    .top{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:16px;
+      align-items:center;
+      margin-bottom:14px;
+    }
+    .title-card{
+      background:rgba(255,255,255,.82);
+      border:5px solid rgba(76,175,80,.65);
+      border-radius:28px;
+      padding:18px 22px;
+      box-shadow:var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    .title-card:before{
+      content:"";
+      position:absolute;
+      inset:auto -40px -60px auto;
+      width:210px;
+      height:210px;
+      border-radius:50%;
+      background:rgba(255,213,79,.35);
+    }
+    h1{
+      font-size:clamp(30px,5vw,56px);
+      color:#1b5e20;
+      line-height:1.02;
+      text-shadow:3px 3px 0 rgba(255,255,255,.7);
+      position:relative;
+    }
+    .subtitle{
+      font-size:clamp(15px,2vw,21px);
+      color:#2e7d32;
+      font-weight:900;
+      margin-top:8px;
+      position:relative;
+    }
+    .teacher-panel{
+      background:white;
+      border:5px solid #ffb300;
+      border-radius:28px;
+      padding:14px;
+      box-shadow:var(--shadow);
+      min-width:290px;
+    }
+    .teacher-panel label{
+      display:block;
+      font-weight:900;
+      color:#5d4037;
+      font-size:14px;
+      margin-bottom:7px;
+    }
+    .name-row{
+      display:flex;
+      gap:8px;
+    }
+    input{
+      width:100%;
+      border:3px solid #ffca28;
+      border-radius:16px;
+      padding:11px 12px;
+      font-size:16px;
+      font-family:inherit;
+      outline:none;
+      font-weight:800;
+    }
+    .small-btn{
+      border:none;
+      border-radius:15px;
+      padding:10px 12px;
+      background:linear-gradient(135deg,#ffb300,#fb8c00);
+      color:white;
+      font-weight:900;
+      cursor:pointer;
+      box-shadow:0 5px 12px rgba(0,0,0,.15);
+      font-family:inherit;
+      transition:.2s;
+      white-space:nowrap;
+    }
+    .small-btn:hover{transform:translateY(-2px) scale(1.02)}
+    .modebar{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      justify-content:center;
+      margin:14px 0 16px;
+    }
+    .mode-btn{
+      border:none;
+      border-radius:22px;
+      padding:13px 19px;
+      font-size:17px;
+      font-weight:900;
+      font-family:inherit;
+      cursor:pointer;
+      transition:.2s;
+      color:white;
+      box-shadow:0 8px 18px rgba(0,0,0,.16);
+    }
+    .mode-btn.active{transform:scale(1.07);outline:5px solid rgba(255,255,255,.8)}
+    .m1{background:linear-gradient(135deg,#ff5fa2,#e91e63)}
+    .m2{background:linear-gradient(135deg,#40c4ff,#1976d2)}
+    .m3{background:linear-gradient(135deg,#66bb6a,#2e7d32)}
+    .m4{background:linear-gradient(135deg,#ab47bc,#6a1b9a)}
+    .game-grid{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) 330px;
+      gap:18px;
+      align-items:start;
+    }
+    .scene-card{
+      background:rgba(255,255,255,.9);
+      border:6px solid #43a047;
+      border-radius:32px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .scene-header{
+      display:grid;
+      grid-template-columns:1fr auto auto;
+      gap:10px;
+      align-items:center;
+      padding:14px 18px;
+      background:linear-gradient(135deg,#e8f5e9,#ffffff);
+      border-bottom:4px solid rgba(76,175,80,.25);
+    }
+    .lesson{
+      font-size:clamp(18px,2.2vw,26px);
+      font-weight:900;
+      color:#1b5e20;
+    }
+    .pill{
+      background:#fff8e1;
+      border:3px solid #ffca28;
+      border-radius:18px;
+      padding:8px 12px;
+      font-weight:900;
+      color:#795548;
+      text-align:center;
+      min-width:96px;
+    }
+    .forest{
+      min-height:540px;
+      position:relative;
+      background:
+        radial-gradient(circle at 82% 12%,#fff59d 0 34px,rgba(255,245,157,.45) 35px 70px,transparent 71px),
+        linear-gradient(180deg,#9be2ff 0 44%,#9ddb73 45% 100%);
+      overflow:hidden;
+      padding:18px;
+    }
+    .mountain{
+      position:absolute;
+      left:-5%;
+      right:-5%;
+      top:120px;
+      height:150px;
+      background:linear-gradient(135deg,rgba(120,160,190,.48),rgba(205,235,250,.32));
+      clip-path:polygon(0 72%,10% 45%,20% 62%,33% 28%,45% 70%,57% 35%,71% 67%,83% 24%,100% 60%,100% 100%,0 100%);
+      pointer-events:none;
+    }
+    .grass{
+      position:absolute;
+      left:0;right:0;bottom:0;height:260px;
+      background:linear-gradient(180deg,rgba(76,175,80,.10),rgba(46,125,50,.45));
+      pointer-events:none;
+    }
+    .tree{
+      position:absolute;
+      width:85px;height:170px;
+      bottom:105px;
+      pointer-events:none;
+      opacity:.92;
+    }
+    .tree:before{
+      content:"";
+      position:absolute;
+      bottom:0;left:36px;
+      width:18px;height:80px;
+      background:linear-gradient(90deg,#5d4037,#8d6e63,#4e342e);
+      border-radius:10px;
+    }
+    .tree:after{
+      content:"";
+      position:absolute;
+      left:0;top:0;
+      width:88px;height:100px;
+      background:radial-gradient(circle at 35% 28%,#66bb6a 0 18px,#43a047 19px 42px,#2e7d32 43px 100%);
+      border-radius:50%;
+      box-shadow:18px 22px 0 rgba(56,142,60,.9),-8px 32px 0 rgba(46,125,50,.9);
+    }
+    .t1{left:38px}.t2{right:74px;bottom:125px;transform:scale(.9)}.t3{left:42%;bottom:138px;transform:scale(.72);opacity:.74}
+    .cloud{
+      position:absolute;
+      width:130px;height:48px;
+      background:rgba(255,255,255,.86);
+      border-radius:50px;
+      top:55px;
+      filter:drop-shadow(0 6px 4px rgba(0,0,0,.07));
+      pointer-events:none;
+    }
+    .cloud:before,.cloud:after{
+      content:"";
+      position:absolute;
+      background:inherit;
+      border-radius:50%;
+    }
+    .cloud:before{width:58px;height:58px;left:20px;top:-28px}
+    .cloud:after{width:70px;height:70px;left:58px;top:-36px}
+    .c1{left:120px}.c2{right:170px;top:80px;transform:scale(.82)}
+    .drop-area{
+      position:relative;
+      z-index:2;
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:14px;
+      margin-top:90px;
+    }
+    .target{
+      min-height:190px;
+      border-radius:28px;
+      background:rgba(255,255,255,.86);
+      border:5px dashed rgba(46,125,50,.52);
+      box-shadow:0 10px 20px rgba(0,0,0,.12);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      padding:14px;
+      transition:.22s;
+      position:relative;
+    }
+    .target.drag-over{
+      transform:scale(1.035);
+      border-color:#ff9800;
+      background:#fffde7;
+      box-shadow:0 14px 28px rgba(255,152,0,.25);
+    }
+    .target.correct{
+      border-style:solid;
+      border-color:#4caf50;
+      background:#e8f5e9;
+    }
+    .target-title{
+      font-size:clamp(20px,2.5vw,34px);
+      font-weight:900;
+      margin-bottom:8px;
+    }
+    .target-sub{
+      font-size:15px;
+      color:#33691e;
+      font-weight:900;
+    }
+    .items-panel{
+      position:relative;
+      z-index:3;
+      margin-top:22px;
+      padding:14px;
+      border-radius:26px;
+      background:rgba(255,255,255,.7);
+      border:4px solid rgba(255,255,255,.65);
+      box-shadow:inset 0 0 20px rgba(255,255,255,.65);
+    }
+    .items-title{
+      font-weight:900;
+      color:#1b5e20;
+      font-size:20px;
+      margin-bottom:12px;
+      text-align:center;
+    }
+    .items{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      justify-content:center;
+      min-height:120px;
+    }
+    .drag-card{
+      width:128px;
+      min-height:106px;
+      border-radius:24px;
+      background:white;
+      border:4px solid #fff;
+      box-shadow:0 10px 20px rgba(0,0,0,.18);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      cursor:grab;
+      user-select:none;
+      touch-action:none;
+      transition:transform .15s, box-shadow .15s, opacity .15s;
+      position:relative;
+    }
+    .drag-card:active{cursor:grabbing}
+    .drag-card.dragging{
+      position:fixed;
+      z-index:1000;
+      pointer-events:none;
+      transform:scale(1.08) rotate(-2deg);
+      box-shadow:0 18px 34px rgba(0,0,0,.25);
+    }
+    .drag-card.placed{
+      opacity:.35;
+      transform:scale(.92);
+      pointer-events:none;
+    }
+    .emoji{
+      font-size:46px;
+      line-height:1;
+      filter:drop-shadow(2px 3px 2px rgba(0,0,0,.12));
+    }
+    .card-label{
+      font-weight:900;
+      font-size:15px;
+      color:#263238;
+      text-align:center;
+      padding:0 5px;
+    }
+    .sidebar{
+      background:rgba(255,255,255,.93);
+      border:6px solid #43a047;
+      border-radius:32px;
+      box-shadow:var(--shadow);
+      padding:18px;
+      position:sticky;
+      top:12px;
+    }
+    .side-title{
+      font-size:25px;
+      color:#1b5e20;
+      font-weight:900;
+      margin-bottom:12px;
+    }
+    .stat{
+      border-radius:20px;
+      background:linear-gradient(135deg,#f1f8e9,#fff);
+      border:3px solid #a5d6a7;
+      padding:12px;
+      text-align:center;
+      margin-bottom:10px;
+    }
+    .stat .label{font-size:13px;color:#607d3b;font-weight:900}
+    .stat .value{font-size:31px;color:#2e7d32;font-weight:900}
+    .feedback{
+      min-height:104px;
+      background:linear-gradient(135deg,#fff8e1,#ffffff);
+      border:4px solid #ffca28;
+      border-radius:24px;
+      padding:14px;
+      font-size:18px;
+      font-weight:900;
+      color:#5d4037;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      margin:12px 0;
+    }
+    .action-btn{
+      width:100%;
+      border:none;
+      border-radius:20px;
+      padding:14px 12px;
+      font-size:17px;
+      font-weight:900;
+      font-family:inherit;
+      cursor:pointer;
+      color:white;
+      margin-top:10px;
+      box-shadow:0 8px 18px rgba(0,0,0,.16);
+      transition:.2s;
+    }
+    .action-btn:hover{transform:scale(1.03)}
+    .next{background:linear-gradient(135deg,#4caf50,#2e7d32)}
+    .reset{background:linear-gradient(135deg,#78909c,#455a64)}
+    .teacher{background:linear-gradient(135deg,#ff7043,#d84315)}
+    .leader{
+      margin-top:12px;
+      border-top:3px dashed #c8e6c9;
+      padding-top:12px;
+      display:none;
+    }
+    .leader.active{display:block}
+    .rank-item{
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+      align-items:center;
+      background:#f1f8e9;
+      border:2px solid #c5e1a5;
+      border-radius:14px;
+      padding:8px 10px;
+      margin-bottom:7px;
+      font-weight:900;
+      font-size:13px;
+    }
+    .placed-mini{
+      position:absolute;
+      right:8px;
+      bottom:8px;
+      display:flex;
+      gap:4px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      max-width:90%;
+    }
+    .mini{
+      font-size:24px;
+      background:white;
+      border-radius:14px;
+      padding:3px 5px;
+      border:2px solid rgba(76,175,80,.45);
+      box-shadow:0 4px 8px rgba(0,0,0,.1);
+      animation:pop .25s ease-out;
+    }
+    @keyframes pop{
+      from{transform:scale(.4);opacity:0}
+      to{transform:scale(1);opacity:1}
+    }
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:25px;
+      transform:translateX(-50%) translateY(140%);
+      background:#fff;
+      border:5px solid #ffca28;
+      box-shadow:0 18px 45px rgba(0,0,0,.22);
+      border-radius:28px;
+      padding:17px 22px;
+      font-weight:900;
+      color:#5d4037;
+      font-size:20px;
+      z-index:2000;
+      transition:.28s;
+      text-align:center;
+      max-width:min(92vw,600px);
+    }
+    .toast.show{transform:translateX(-50%) translateY(0)}
+    .confetti{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:1500;
+    }
+    .piece{
+      position:absolute;
+      width:12px;
+      height:18px;
+      border-radius:4px;
+      animation:fall 1.5s linear forwards;
+    }
+    @keyframes fall{
+      0%{transform:translateY(-20px) rotate(0deg);opacity:1}
+      100%{transform:translateY(105vh) rotate(520deg);opacity:0}
+    }
+    .info{
+      margin-top:18px;
+      background:rgba(255,255,255,.9);
+      border:6px solid #43a047;
+      border-radius:30px;
+      box-shadow:var(--shadow);
+      padding:18px;
+    }
+    .info h2{font-size:28px;color:#1b5e20;margin-bottom:12px}
+    .info-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:14px;
+    }
+    .info-box{
+      background:linear-gradient(135deg,#ffffff,#e8f5e9);
+      border:3px solid #a5d6a7;
+      border-radius:22px;
+      padding:14px;
+      font-weight:800;
+      color:#33691e;
+      line-height:1.45;
+    }
+
+    @media(max-width:1020px){
+      .top,.game-grid{grid-template-columns:1fr}
+      .teacher-panel,.sidebar{position:static;min-width:0}
+      .drop-area{grid-template-columns:1fr;margin-top:70px}
+      .forest{min-height:auto}
+      .info-grid{grid-template-columns:1fr}
+      .scene-header{grid-template-columns:1fr}
+      .pill{min-width:0}
+    }
+    @media(max-width:620px){
+      body{padding:10px}
+      .drag-card{width:112px;min-height:96px}
+      .emoji{font-size:40px}
+      .mode-btn{width:100%}
+      .top{gap:10px}
+    }
+  </style>
+</head>
+<body>
+  <div class="confetti" id="confetti"></div>
+  <div class="toast" id="toast">Mensaje</div>
+
+  <main class="app">
+    <section class="top">
+      <div class="title-card">
+        <h1>🌈 PequeAventura: Arrastra y Aprende</h1>
+        <p class="subtitle">Ayuda a Chispitas a llevar cada objeto al lugar correcto.</p>
+      </div>
+
+      <div class="teacher-panel">
+        <label for="studentName">👧👦 Nombre del estudiante</label>
+        <div class="name-row">
+          <input id="studentName" maxlength="24" placeholder="Escribe el nombre"/>
+          <button class="small-btn" onclick="saveName()">Guardar</button>
+        </div>
+      </div>
+    </section>
+
+    <nav class="modebar">
+      <button class="mode-btn m1 active" onclick="setLevel('colores')">🎨 Colores</button>
+      <button class="mode-btn m2" onclick="setLevel('formas')">🔷 Figuras</button>
+      <button class="mode-btn m3" onclick="setLevel('conteo')">🔢 Conteo</button>
+      <button class="mode-btn m4" onclick="setLevel('vocales')">🔤 Vocales</button>
+    </nav>
+
+    <section class="game-grid">
+      <div class="scene-card">
+        <div class="scene-header">
+          <div>
+            <div class="lesson" id="lessonTitle">🎨 Nivel 1: Clasifica por colores</div>
+            <div id="lessonInstruction" class="subtitle" style="font-size:16px;margin-top:3px;">
+              Arrastra cada objeto hacia la canasta de su mismo color.
+            </div>
+          </div>
+          <div class="pill">⭐ <span id="stars">0</span>/3</div>
+          <div class="pill">✅ <span id="hits">0</span>/<span id="total">0</span></div>
+        </div>
+
+        <div class="forest" id="forest">
+          <div class="mountain"></div>
+          <div class="cloud c1"></div>
+          <div class="cloud c2"></div>
+          <div class="tree t1"></div>
+          <div class="tree t2"></div>
+          <div class="tree t3"></div>
+          <div class="grass"></div>
+
+          <div class="drop-area" id="dropArea"></div>
+
+          <div class="items-panel">
+            <div class="items-title">👇 Toma un elemento y arrástralo</div>
+            <div class="items" id="items"></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="sidebar">
+        <div class="side-title">📊 Panel del juego</div>
+
+        <div class="stat">
+          <div class="label">Nivel actual</div>
+          <div class="value" id="levelName">Colores</div>
+        </div>
+
+        <div class="stat">
+          <div class="label">Intentos</div>
+          <div class="value" id="tries">0</div>
+        </div>
+
+        <div class="stat">
+          <div class="label">Puntos</div>
+          <div class="value" id="score">0</div>
+        </div>
+
+        <div class="feedback" id="feedback">
+          🌟 ¡Empieza arrastrando un objeto!
+        </div>
+
+        <button class="action-btn next" onclick="nextLevel()">➡️ Siguiente actividad</button>
+        <button class="action-btn reset" onclick="resetCurrent()">🔄 Reiniciar actividad</button>
+        <button class="action-btn teacher" onclick="toggleRanking()">🏆 Ver ranking local</button>
+
+        <div class="leader" id="ranking"></div>
+      </aside>
+    </section>
+
+    <section class="info">
+      <h2>📚 Propósito didáctico</h2>
+      <div class="info-grid">
+        <div class="info-box">
+          <strong>Motricidad fina:</strong> el niño practica coordinación ojo-mano al arrastrar elementos.
+        </div>
+        <div class="info-box">
+          <strong>Clasificación:</strong> agrupa objetos por color, forma, cantidad o sonido inicial.
+        </div>
+        <div class="info-box">
+          <strong>Retroalimentación inmediata:</strong> recibe mensajes positivos, estrellas y pistas para corregir.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const LEVELS = {
+      colores: {
+        name: 'Colores',
+        title: '🎨 Nivel 1: Clasifica por colores',
+        instruction: 'Arrastra cada objeto hacia la canasta de su mismo color.',
+        targets: [
+          {id:'rojo', label:'Rojo', icon:'🧺', color:'#ffebee', border:'#e53935'},
+          {id:'azul', label:'Azul', icon:'🧺', color:'#e3f2fd', border:'#1e88e5'},
+          {id:'amarillo', label:'Amarillo', icon:'🧺', color:'#fffde7', border:'#fbc02d'}
+        ],
+        items: [
+          {id:'manzana', emoji:'🍎', label:'Manzana', match:'rojo'},
+          {id:'fresa', emoji:'🍓', label:'Fresa', match:'rojo'},
+          {id:'pez', emoji:'🐟', label:'Pez azul', match:'azul'},
+          {id:'gota', emoji:'💧', label:'Gota', match:'azul'},
+          {id:'sol', emoji:'☀️', label:'Sol', match:'amarillo'},
+          {id:'limon', emoji:'🍋', label:'Limón', match:'amarillo'}
+        ]
+      },
+      formas: {
+        name: 'Figuras',
+        title: '🔷 Nivel 2: Ubica las figuras',
+        instruction: 'Lleva cada figura a la casita que tenga su misma forma.',
+        targets: [
+          {id:'circulo', label:'Círculo', icon:'⚪', color:'#e1f5fe', border:'#0288d1'},
+          {id:'cuadrado', label:'Cuadrado', icon:'⬛', color:'#f3e5f5', border:'#8e24aa'},
+          {id:'triangulo', label:'Triángulo', icon:'🔺', color:'#fff3e0', border:'#fb8c00'}
+        ],
+        items: [
+          {id:'pelota', emoji:'⚽', label:'Pelota', match:'circulo'},
+          {id:'moneda', emoji:'🪙', label:'Moneda', match:'circulo'},
+          {id:'caja', emoji:'📦', label:'Caja', match:'cuadrado'},
+          {id:'bloque', emoji:'🟦', label:'Bloque', match:'cuadrado'},
+          {id:'cono', emoji:'🚩', label:'Banderín', match:'triangulo'},
+          {id:'pino', emoji:'🎄', label:'Árbol', match:'triangulo'}
+        ]
+      },
+      conteo: {
+        name: 'Conteo',
+        title: '🔢 Nivel 3: Cuenta y relaciona',
+        instruction: 'Cuenta los elementos y arrastra cada grupo al número correcto.',
+        targets: [
+          {id:'uno', label:'1', icon:'1️⃣', color:'#f1f8e9', border:'#43a047'},
+          {id:'dos', label:'2', icon:'2️⃣', color:'#e8eaf6', border:'#3949ab'},
+          {id:'tres', label:'3', icon:'3️⃣', color:'#fff8e1', border:'#f9a825'}
+        ],
+        items: [
+          {id:'uno1', emoji:'🍄', label:'1 hongo', match:'uno'},
+          {id:'uno2', emoji:'🌼', label:'1 flor', match:'uno'},
+          {id:'dos1', emoji:'🍎🍎', label:'2 manzanas', match:'dos'},
+          {id:'dos2', emoji:'⭐ ⭐', label:'2 estrellas', match:'dos'},
+          {id:'tres1', emoji:'🐝🐝🐝', label:'3 abejas', match:'tres'},
+          {id:'tres2', emoji:'🌰🌰🌰', label:'3 nueces', match:'tres'}
+        ]
+      },
+      vocales: {
+        name: 'Vocales',
+        title: '🔤 Nivel 4: Sonido inicial',
+        instruction: 'Escucha mentalmente la palabra y ubícala en la vocal con la que inicia.',
+        targets: [
+          {id:'a', label:'A', icon:'🅰️', color:'#ffebee', border:'#e53935'},
+          {id:'e', label:'E', icon:'🇪', color:'#e8f5e9', border:'#43a047'},
+          {id:'i', label:'I', icon:'ℹ️', color:'#e3f2fd', border:'#1e88e5'}
+        ],
+        items: [
+          {id:'arbol', emoji:'🌳', label:'Árbol', match:'a'},
+          {id:'abeja', emoji:'🐝', label:'Abeja', match:'a'},
+          {id:'estrella', emoji:'⭐', label:'Estrella', match:'e'},
+          {id:'elefante', emoji:'🐘', label:'Elefante', match:'e'},
+          {id:'iglu', emoji:'🏠', label:'Iglú', match:'i'},
+          {id:'iman', emoji:'🧲', label:'Imán', match:'i'}
+        ]
+      }
+    };
+
+    const order = ['colores','formas','conteo','vocales'];
+    let currentKey = 'colores';
+    let placed = {};
+    let hits = 0;
+    let tries = 0;
+    let score = 0;
+    let dragging = null;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    const byId = (id) => document.getElementById(id);
+
+    function init(){
+      byId('studentName').value = localStorage.getItem('peque_nombre') || '';
+      setLevel('colores');
+    }
+
+    function saveName(){
+      const name = byId('studentName').value.trim();
+      if(!name){
+        showToast('👋 Escribe primero el nombre del estudiante.');
+        return;
+      }
+      localStorage.setItem('peque_nombre', name);
+      showToast(`✅ Nombre guardado: ${name}`);
+    }
+
+    function setLevel(key){
+      currentKey = key;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      const index = order.indexOf(key);
+      document.querySelectorAll('.mode-btn')[index].classList.add('active');
+      resetState();
+      renderLevel();
+    }
+
+    function resetState(){
+      placed = {};
+      hits = 0;
+      tries = 0;
+      score = 0;
+      updateStats();
+    }
+
+    function resetCurrent(){
+      resetState();
+      renderLevel();
+      setFeedback('🔄 Actividad reiniciada. ¡Inténtalo otra vez!');
+    }
+
+    function renderLevel(){
+      const level = LEVELS[currentKey];
+      byId('lessonTitle').textContent = level.title;
+      byId('lessonInstruction').textContent = level.instruction;
+      byId('levelName').textContent = level.name;
+      byId('total').textContent = level.items.length;
+      byId('stars').textContent = '0';
+
+      const dropArea = byId('dropArea');
+      dropArea.innerHTML = '';
+      level.targets.forEach(t => {
+        const target = document.createElement('div');
+        target.className = 'target';
+        target.dataset.target = t.id;
+        target.style.background = t.color;
+        target.style.borderColor = t.border;
+        target.innerHTML = `
+          <div class="target-title">${t.icon} ${t.label}</div>
+          <div class="target-sub">Suelta aquí</div>
+          <div class="placed-mini" id="mini-${t.id}"></div>
+        `;
+        target.addEventListener('pointerenter', () => target.classList.add('drag-over'));
+        target.addEventListener('pointerleave', () => target.classList.remove('drag-over'));
+        dropArea.appendChild(target);
+      });
+
+      const items = shuffle([...level.items]);
+      const itemsDiv = byId('items');
+      itemsDiv.innerHTML = '';
+      items.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'drag-card';
+        card.dataset.item = item.id;
+        card.dataset.match = item.match;
+        card.innerHTML = `
+          <div class="emoji">${item.emoji}</div>
+          <div class="card-label">${item.label}</div>
+        `;
+        card.addEventListener('pointerdown', startDrag);
+        itemsDiv.appendChild(card);
+      });
+
+      setFeedback('🌟 ¡Empieza arrastrando un objeto!');
+      updateStats();
+    }
+
+    function startDrag(e){
+      const card = e.currentTarget;
+      if(card.classList.contains('placed')) return;
+      dragging = card;
+
+      const rect = card.getBoundingClientRect();
+      offsetX = e.clientX - rect.left;
+      offsetY = e.clientY - rect.top;
+
+      card.style.width = rect.width + 'px';
+      card.style.height = rect.height + 'px';
+      card.classList.add('dragging');
+      card.setPointerCapture(e.pointerId);
+
+      moveCard(e.clientX, e.clientY);
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', endDrag, {once:true});
+    }
+
+    function onMove(e){
+      if(!dragging) return;
+      moveCard(e.clientX, e.clientY);
+
+      document.querySelectorAll('.target').forEach(t => t.classList.remove('drag-over'));
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const target = el ? el.closest('.target') : null;
+      if(target) target.classList.add('drag-over');
+    }
+
+    function moveCard(x,y){
+      dragging.style.left = (x - offsetX) + 'px';
+      dragging.style.top = (y - offsetY) + 'px';
+    }
+
+    function endDrag(e){
+      if(!dragging) return;
+
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const target = el ? el.closest('.target') : null;
+      document.querySelectorAll('.target').forEach(t => t.classList.remove('drag-over'));
+
+      tries++;
+
+      if(target && target.dataset.target === dragging.dataset.match){
+        correctDrop(dragging, target);
+      }else{
+        wrongDrop(dragging);
+      }
+
+      dragging.classList.remove('dragging');
+      dragging.style.left = '';
+      dragging.style.top = '';
+      dragging.style.width = '';
+      dragging.style.height = '';
+      dragging = null;
+      window.removeEventListener('pointermove', onMove);
+      updateStats();
+    }
+
+    function correctDrop(card, target){
+      const itemId = card.dataset.item;
+      if(placed[itemId]) return;
+      placed[itemId] = true;
+      hits++;
+      score += 10;
+      card.classList.add('placed');
+
+      const level = LEVELS[currentKey];
+      const item = level.items.find(i => i.id === itemId);
+      const mini = document.createElement('span');
+      mini.className = 'mini';
+      mini.textContent = item.emoji;
+      byId('mini-' + target.dataset.target).appendChild(mini);
+      target.classList.add('correct');
+
+      playTone('success');
+      setFeedback(random([
+        '🎉 ¡Muy bien! Ese era su lugar.',
+        '⭐ ¡Excelente! Lo clasificaste correctamente.',
+        '👏 ¡Buen trabajo! Sigue así.',
+        '🌈 ¡Correcto! Chispitas está feliz.'
+      ]));
+
+      if(hits === level.items.length){
+        finishLevel();
+      }
+    }
+
+    function wrongDrop(card){
+      score = Math.max(0, score - 2);
+      playTone('soft');
+      card.animate([
+        {transform:'translateX(0)'},
+        {transform:'translateX(-10px)'},
+        {transform:'translateX(10px)'},
+        {transform:'translateX(0)'}
+      ], {duration:260});
+      setFeedback(random([
+        '💡 Revisa bien. Ese objeto pertenece a otro lugar.',
+        '😊 Casi. Mira la pista y vuelve a intentarlo.',
+        '👀 Observa el color, forma, cantidad o vocal.',
+        '🌟 No pasa nada, inténtalo otra vez.'
+      ]));
+    }
+
+    function finishLevel(){
+      const level = LEVELS[currentKey];
+      const max = level.items.length;
+      const precision = hits / Math.max(tries, 1);
+      const stars = precision >= .9 ? 3 : precision >= .72 ? 2 : 1;
+      byId('stars').textContent = stars;
+      score += stars * 20;
+
+      const student = byId('studentName').value.trim() || 'Estudiante';
+      saveResult(student, level.name, stars, score, tries);
+
+      setFeedback(`🏆 ¡Actividad completada! Ganaste ${stars} estrella${stars>1?'s':''}.`);
+      burstConfetti();
+      playTone('finish');
+      updateStats();
+    }
+
+    function nextLevel(){
+      const idx = order.indexOf(currentKey);
+      const next = order[(idx + 1) % order.length];
+      setLevel(next);
+    }
+
+    function updateStats(){
+      byId('hits').textContent = hits;
+      byId('tries').textContent = tries;
+      byId('score').textContent = score;
+    }
+
+    function setFeedback(text){
+      byId('feedback').textContent = text;
+    }
+
+    function saveResult(name, level, stars, scoreValue, triesValue){
+      const key = 'peque_ranking';
+      const list = JSON.parse(localStorage.getItem(key) || '[]');
+      list.push({
+        name,
+        level,
+        stars,
+        score: scoreValue,
+        tries: triesValue,
+        date: new Date().toLocaleString()
+      });
+      list.sort((a,b) => b.stars - a.stars || b.score - a.score || a.tries - b.tries);
+      localStorage.setItem(key, JSON.stringify(list.slice(0,12)));
+      renderRanking();
+    }
+
+    function toggleRanking(){
+      const r = byId('ranking');
+      r.classList.toggle('active');
+      renderRanking();
+    }
+
+    function renderRanking(){
+      const list = JSON.parse(localStorage.getItem('peque_ranking') || '[]');
+      const r = byId('ranking');
+      if(!list.length){
+        r.innerHTML = `<div class="rank-item">Aún no hay resultados guardados.</div>`;
+        return;
+      }
+      r.innerHTML = `
+        <div style="font-weight:900;color:#1b5e20;margin-bottom:8px;">🏆 Mejores resultados</div>
+        ${list.slice(0,8).map((item,i)=>`
+          <div class="rank-item">
+            <span>${i+1}. ${escapeHtml(item.name)}</span>
+            <span>${item.stars}⭐ ${item.score} pts</span>
+          </div>
+        `).join('')}
+        <button class="small-btn" style="width:100%;margin-top:6px;background:linear-gradient(135deg,#ef5350,#c62828)" onclick="clearRanking()">Borrar ranking</button>
+      `;
+    }
+
+    function clearRanking(){
+      if(confirm('¿Deseas borrar el ranking local?')){
+        localStorage.removeItem('peque_ranking');
+        renderRanking();
+        showToast('🗑️ Ranking borrado.');
+      }
+    }
+
+    function burstConfetti(){
+      const colors = ['#ff5fa2','#ffd54f','#4caf50','#40c4ff','#ab47bc','#ff7043'];
+      const wrap = byId('confetti');
+      for(let i=0;i<75;i++){
+        const p = document.createElement('div');
+        p.className = 'piece';
+        p.style.left = Math.random()*100 + 'vw';
+        p.style.background = colors[Math.floor(Math.random()*colors.length)];
+        p.style.animationDelay = (Math.random()*.35) + 's';
+        p.style.animationDuration = (1.1 + Math.random()*1.2) + 's';
+        wrap.appendChild(p);
+        setTimeout(()=>p.remove(), 2600);
+      }
+    }
+
+    function showToast(text){
+      const t = byId('toast');
+      t.textContent = text;
+      t.classList.add('show');
+      setTimeout(()=>t.classList.remove('show'), 2100);
+    }
+
+    function playTone(type){
+      try{
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        const notes = type === 'finish' ? [523,659,784,1046] : type === 'success' ? [523,784] : [220,196];
+
+        notes.forEach((freq,i)=>{
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.frequency.value = freq;
+          osc.type = 'sine';
+          gain.gain.setValueAtTime(.11, now + i*.08);
+          gain.gain.exponentialRampToValueAtTime(.01, now + i*.08 + .16);
+          osc.start(now + i*.08);
+          osc.stop(now + i*.08 + .18);
+        });
+      }catch(e){}
+    }
+
+    function shuffle(arr){
+      for(let i=arr.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [arr[i],arr[j]]=[arr[j],arr[i]];
+      }
+      return arr;
+    }
+
+    function random(arr){
+      return arr[Math.floor(Math.random()*arr.length)];
+    }
+
+    function escapeHtml(str){
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&':'&amp;',
+        '<':'&lt;',
+        '>':'&gt;',
+        '"':'&quot;',
+        "'":'&#039;'
+      }[s]));
+    }
+
+    init();
+  </script>
+</body>
+</html>
